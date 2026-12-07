@@ -58,6 +58,43 @@
   .warn{background:#FFF1D6;border:1px solid #E8C27A;border-radius:10px;padding:10px 12px;font-size:.9rem}
   .hidden{display:none}
   footer{text-align:center;color:var(--grey);font-size:.8rem;padding:24px}
+
+  .today{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .today .wk{font-family:Cambria,Caladea,Georgia,serif;font-weight:bold;color:var(--red);font-size:1.1rem;margin-right:6px}
+  .slot{display:inline-flex;gap:6px;align-items:center;background:var(--pale);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem;cursor:pointer}
+  .slot.teach{background:var(--palegold);border-color:var(--gold);font-weight:bold}
+  .slot.now{outline:3px solid var(--red)}
+  .tt{table-layout:fixed}
+  .tt th:first-child,.tt td:first-child{width:120px}
+  .tt td{height:62px;cursor:pointer}
+  .tt td.cell:hover{outline:2px solid var(--gold);outline-offset:-2px}
+  .tt td.t{background:var(--palegold)!important;font-weight:bold}
+  .tt td.d{background:#EEF1F3!important;color:var(--grey)}
+  .tt td.o{background:#F3EEF8!important}
+  .tt td.today-col{box-shadow:inset 0 0 0 2px var(--red)}
+  .tt .sm{display:block;font-weight:normal;font-size:.78rem;color:var(--grey)}
+  .tt .chk{color:var(--crest);font-weight:bold;font-size:.75rem}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal .h{font-weight:bold;color:var(--grey);font-size:.8rem;text-align:center;padding:4px}
+  .cal .d{background:#fff;border:1px solid var(--line);border-radius:8px;min-height:88px;padding:4px 6px;font-size:.78rem;overflow:hidden}
+  .cal .d.out{opacity:.4}
+  .cal .d.today{border:2px solid var(--red)}
+  .cal .d.hol{background:#EEF6EE}
+  .cal .n{font-weight:bold;display:flex;justify-content:space-between;gap:6px}
+  .cal .n .ab{color:var(--grey);font-weight:normal}
+  .ev{display:block;border-radius:5px;padding:1px 5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:4px solid}
+  .c-holiday{background:#E6F4E6;border-color:#2E7D32}
+  .c-school{background:#FBE3E3;border-color:#A10010}
+  .c-university{background:#ECE3F7;border-color:#5E35B1}
+  .c-itap{background:#FFF6C4;border-color:#C9A800}
+  .c-deadline{background:#FFE6CC;border-color:#D46A00}
+  .c-observation{background:#DDEBFA;border-color:#1565C0}
+  .c-other{background:#EEF1F3;border-color:#5B6B76}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.82rem;margin:8px 0}
+  .legend span{padding:2px 8px;border-left:4px solid;border-radius:4px}
+  dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:92vw;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  dialog .card{border:0}
+  dialog::backdrop{background:rgba(40,0,5,.35)}
   @media print{header,nav.tabs,button,footer{display:none!important}.card{break-inside:avoid}}
 </style>
 </head>
@@ -71,6 +108,7 @@
   <div class="spacer"></div>
   <button class="small" id="btnNewClass">+ Class</button>
 </header>
+<div class="today" id="todayStrip"></div>
 
 <main>
   <nav class="tabs" id="tabs">
@@ -78,6 +116,8 @@
     <button data-tab="history">Lessons taught</button>
     <button data-tab="profile">Class profile</button>
     <button data-tab="plan">Plan next lesson</button>
+    <button data-tab="timetable">My timetable</button>
+    <button data-tab="calendar">School calendar</button>
     <button data-tab="data">Backup &amp; export</button>
   </nav>
 
@@ -92,6 +132,7 @@
       <div class="card gold">
         <h3>Next lesson</h3>
         <div id="ovNext"></div>
+        <div id="ovSlot" class="muted" style="margin-top:6px"></div>
         <div style="margin-top:12px"><button class="small" data-goto="plan">Plan it →</button></div>
       </div>
       <div class="card">
@@ -250,6 +291,68 @@
       </div>
     </div>
   </section>
+
+
+  <!-- TIMETABLE -->
+  <section id="tab-timetable" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h2 id="ttHead" style="margin:0">Week A</h2><div class="muted" id="ttSub"></div></div>
+        <div style="display:flex;gap:6px"><button class="ghost small" id="ttPrev">← Week</button><button class="ghost small" id="ttThis">This week</button><button class="ghost small" id="ttNext">Week →</button></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="small ghost" id="ttShowDated">Dated week</button><button class="small ghost" id="ttShowA">Week A grid</button><button class="small ghost" id="ttShowB">Week B grid</button>
+        <span class="muted">Click any box to change it. Pale yellow = teaching, grey = duty, lilac = form, university and other.</span>
+      </div>
+    </div>
+    <div class="card"><div id="ttGrid"></div></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="card">
+        <h3>Week A / Week B</h3>
+        <p class="muted">Weeks alternate. After a 2-week holiday the school restarts on Week A. If a week is wrong, fix it here.</p>
+        <div class="row">
+          <div><label for="ovWeek">Week beginning (Monday)</label><input type="date" id="ovWeek"></div>
+          <div><label for="ovAB">Is</label><select id="ovAB"><option>A</option><option>B</option><option value="">(work it out)</option></select></div>
+          <div style="flex:0"><button id="ovSave">Set</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Period times</h3>
+        <div id="ttTimes"></div>
+        <p class="muted">Fridays are shorter (school ends 13:30).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="tab-calendar" class="hidden">
+    <div class="grid" style="grid-template-columns:minmax(320px,2.2fr) minmax(280px,1fr)">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 id="calHead" style="margin:0">Month</h2>
+          <div style="display:flex;gap:6px"><button class="ghost small" id="calPrev">←</button><button class="ghost small" id="calToday">Today</button><button class="ghost small" id="calNext">→</button></div>
+        </div>
+        <div class="legend" id="calLegend"></div>
+        <div class="cal" id="calGrid"></div>
+      </div>
+      <div>
+        <div class="card gold" style="margin-bottom:16px">
+          <h3>Coming up</h3>
+          <div id="calUpcoming"></div>
+        </div>
+        <div class="card">
+          <h3>Add a date</h3>
+          <button id="calAdd">+ New event</button>
+          <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+          <h3>Import from Google Calendar</h3>
+          <p class="muted">In Google Calendar: Settings → Import &amp; export → Export. Unzip it and choose the .ics file here. Only dates and titles are kept.</p>
+          <button class="ghost" id="calIcsBtn">Import .ics file</button><input type="file" id="calIcs" accept=".ics,text/calendar" class="hidden">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dlg"><div class="card" id="dlgBody"></div></dialog>
 
   <!-- DATA -->
   <section id="tab-data" class="hidden">
@@ -449,7 +552,7 @@ function renderPlan() {
   $('nlTopic').value = n.topic || ''; $('nlType').value = n.type || 'New content'; $('nlActivity').value = n.activity || '';
   $('nlObs').value = n.obs || ''; $('nlFocus').value = n.focus || ''; $('nlExtra').value = n.extra || '';
 }
-function renderAll() { renderPicker(); renderOverview(); renderHistory(); renderProfile(); renderPlan(); }
+function renderAll() { renderPicker(); renderOverview(); renderHistory(); renderProfile(); renderPlan(); if (typeof renderTT === 'function') { renderToday(); renderTT(); renderCal(); suggestNext(); renderNextSlot(); } }
 
 /* ---------- brief ---------- */
 function readNext() {
@@ -512,7 +615,7 @@ function trackerMd() {
 /* ---------- events ---------- */
 function show(tab) {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['overview', 'history', 'profile', 'plan', 'data'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+  ['overview', 'history', 'profile', 'plan', 'timetable', 'calendar', 'data'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
   $('classEditor').classList.add('hidden');
 }
 $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
@@ -526,7 +629,7 @@ function openEditor(mode) {
   $('ceTitle').textContent = mode === 'edit' ? 'Edit ' + c.name : 'New class';
   $('ceName').value = c.name; $('ceYear').value = c.year; $('ceMins').value = c.mins; $('ceCourse').value = c.course;
   $('ceUnit').value = c.unit; $('ceTimetable').value = c.timetable; $('ceNotes').value = c.notes;
-  ['overview', 'history', 'profile', 'plan', 'data'].forEach(t => $('tab-' + t).classList.add('hidden'));
+  ['overview', 'history', 'profile', 'plan', 'timetable', 'calendar', 'data'].forEach(t => $('tab-' + t).classList.add('hidden'));
   $('classEditor').classList.remove('hidden'); $('ceName').focus();
 }
 $('btnEditClass').onclick = () => openEditor('edit');
@@ -600,17 +703,309 @@ $('btnExport').onclick = () => download(`lesson-planner-backup-${new Date().toIS
 $('btnImportBtn').onclick = () => $('fileImport').click();
 $('fileImport').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.classes)) throw 0; state = d; currentId = d.classes[0]?.id; save(); renderAll(); toast('Backup imported'); }
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.classes)) throw 0; state = d; if (!state.timetable) state.timetable = { anchor: '2026-09-28', slots: JSON.parse(JSON.stringify(SEED_TT)), overrides: {} }; if (!state.events) state.events = JSON.parse(JSON.stringify(SEED_EVENTS)); currentId = d.classes[0]?.id; save(); renderAll(); toast('Backup imported'); }
   catch (x) { toast('That file is not a planner backup'); }
   e.target.value = '';
 };
 $('btnTracker').onclick = () => copy(trackerMd());
 $('btnTrackerDl').onclick = () => download('Class Tracker.md', trackerMd(), 'text/markdown');
-$('btnReset').onclick = () => { if (confirm('Delete everything saved in this browser and start again?')) { state = JSON.parse(JSON.stringify(SEED)); currentId = state.classes[0].id; save(); renderAll(); toast('Reset'); } };
+$('btnReset').onclick = () => { if (confirm('Delete everything saved in this browser and start again?')) { state = JSON.parse(JSON.stringify(SEED)); state.timetable = { anchor: '2026-09-28', slots: JSON.parse(JSON.stringify(SEED_TT)), overrides: {} }; state.events = JSON.parse(JSON.stringify(SEED_EVENTS)); currentId = state.classes[0].id; save(); renderAll(); toast('Reset'); } };
 $('btnDelClass').onclick = () => {
   if (state.classes.length < 2) { toast('Keep at least one class'); return; }
   if (confirm('Delete ' + cls().name + ' and all its lessons?')) { state.classes = state.classes.filter(c => c.id !== currentId); currentId = state.classes[0].id; save(); renderAll(); show('overview'); }
 };
+
+/* =================== TIMETABLE + CALENDAR =================== */
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const ROWS = ['Before', 'Reg', 'P1', 'P2', 'Break', 'P3', 'Lunch', 'P4', 'After'];
+const TIMES = {
+  monThu: { Before: ['08:20', '08:40'], Reg: ['08:40', '09:00'], P1: ['09:00', '10:15'], P2: ['10:15', '11:30'], Break: ['11:30', '11:45'], P3: ['11:45', '13:00'], Lunch: ['13:00', '14:00'], P4: ['14:00', '15:15'], After: ['15:15', '15:35'] },
+  fri: { Before: ['08:20', '08:40'], Reg: ['08:40', '09:00'], P1: ['09:00', '10:00'], P2: ['10:00', '11:00'], Break: ['11:00', '11:30'], P3: ['11:30', '12:30'], Lunch: ['', ''], P4: ['12:30', '13:30'], After: ['13:30', '13:50'] }
+};
+const ROWNAME = { Before: 'Before school', Reg: 'Registration', P1: 'P1', P2: 'P2', Break: 'Break 1', P3: 'P3', Lunch: 'Lunch / form', P4: 'P4', After: 'After school' };
+const KINDS = { teach: 'Teaching', duty: 'Duty', form: 'Form / registration', uni: 'University', meeting: 'Meeting', other: 'Other' };
+const CATS = { holiday: 'Holiday', school: 'School event', university: 'University', itap: 'ITaP week', deadline: 'Deadline', observation: 'Observation', other: 'Other' };
+
+const T = (kind, o = {}) => ({ kind, ...o });
+const SEED_TT = (() => {
+  const s = {}, put = (w, d, r, v) => s[`${w}|${d}|${r}`] = v;
+  for (const w of ['A', 'B']) {
+    for (const d of ['Mon', 'Tue', 'Thu', 'Fri']) put(w, d, 'Reg', T('form', { text: '7W registration', room: 'B17' }));
+    for (const d of ['Mon', 'Tue', 'Thu']) put(w, d, 'Lunch', T('form', { text: '7W form 13:30–14:00', room: 'B17' }));
+    for (const r of ['P1', 'P2', 'P3', 'P4']) put(w, 'Wed', r, T('uni', { text: 'University (Roehampton)' }));
+  }
+  // Week A
+  put('A', 'Mon', 'P1', T('teach', { cls: '8C', room: 'B19' }));
+  put('A', 'Mon', 'P4', T('teach', { cls: '8B', check: true, text: 'Draft said "10C or 8B"' }));
+  put('A', 'Tue', 'Before', T('duty', { text: 'Main gate', room: 'C Block car park' }));
+  put('A', 'Tue', 'P1', T('teach', { cls: '8B', room: 'A2' }));
+  put('A', 'Tue', 'Break', T('duty', { text: 'A Block main entrance' }));
+  put('A', 'Tue', 'After', T('duty', { text: 'CHC gates', room: 'C Block' }));
+  put('A', 'Wed', 'Break', T('duty', { text: 'MUGA / benches', check: true }));
+  put('A', 'Thu', 'P4', T('teach', { cls: 'Y10', room: 'A1', check: true }));
+  put('A', 'Fri', 'P3', T('teach', { cls: '9C', room: 'B23' }));
+  put('A', 'Fri', 'P4', T('teach', { cls: '8C', check: true }));
+  // Week B
+  put('B', 'Mon', 'P2', T('teach', { cls: 'Y10', room: 'A1', check: true }));
+  put('B', 'Tue', 'Break', T('duty', { text: 'MUGA benches' }));
+  put('B', 'Tue', 'P4', T('teach', { cls: '9C', room: 'A1' }));
+  put('B', 'Thu', 'Before', T('duty', { text: 'Main gate', room: 'C Block car park' }));
+  put('B', 'Thu', 'P2', T('teach', { cls: 'Y10', room: 'A1', check: true }));
+  put('B', 'Thu', 'P3', T('teach', { cls: '8B', room: 'B23' }));
+  put('B', 'Fri', 'Before', T('duty', { text: 'Main gate' }));
+  put('B', 'Fri', 'P2', T('teach', { cls: '8C', room: 'A1', check: true, text: 'Draft showed it in the Break 1 row' }));
+  return s;
+})();
+const E = (start, end, title, cat, note = '') => ({ id: Math.random().toString(36).slice(2, 10), start, end: end || start, title, cat, note });
+const SEED_EVENTS = [
+  E('2026-10-26', '2026-10-30', 'October half term', 'holiday'),
+  E('2026-12-21', '2027-01-01', 'Christmas holiday', 'holiday', 'From the university calendar: check the school\'s return date.'),
+  E('2027-02-15', '2027-02-19', 'February half term', 'holiday'),
+  E('2027-03-26', '2027-03-31', 'Easter break (university dates)', 'holiday', 'Check the school\'s Easter dates.'),
+  E('2027-05-31', '', 'May bank holiday', 'holiday'),
+  E('2026-12-18', '', 'Last day of autumn term', 'school'),
+  E('2026-12-10', '', 'Year 10: 1.2 end-of-unit test', 'school'),
+  E('2026-12-15', '', 'Year 10: test feedback', 'school'),
+  E('2026-12-10', '', 'PS Training: Inclusion (SEND) 08:00, G4', 'school'),
+  E('2026-12-10', '', 'PS Training: Curriculum, reporting & parents 15:15, G4', 'school'),
+  E('2026-12-17', '', 'PS Training: Staff Wellbeing 08:00, G4', 'school'),
+  E('2026-12-17', '', 'PS Training: UCAS applications 15:15, G4', 'school'),
+  E('2026-10-05', '2026-10-09', 'ITaP 1: Positive Learning Environment', 'itap'),
+  E('2026-11-11', '2026-11-17', 'ITaP 2: Subject Pedagogy', 'itap'),
+  E('2026-12-02', '2026-12-08', 'ITaP 3: Talk for Learning', 'itap'),
+  E('2027-01-06', '2027-01-12', 'ITaP 4: Assessment', 'itap'),
+  E('2026-12-09', '', 'Uni PS 7: Assessment & interview technique', 'university'),
+  E('2026-12-16', '', 'Uni Subject 11 (9:30–12:30)', 'university'),
+  E('2026-12-09', '', 'Abyasa ITaP 3 template (signed by LM)', 'deadline'),
+  E('2026-12-15', '', 'Foundation Profile (Abyasa)', 'deadline'),
+  E('2027-01-05', '', 'Assignment 1 final submission, 4pm Turnitin', 'deadline'),
+  E('2027-03-31', '', 'Assignment 2, 4pm', 'deadline'),
+  E('2027-05-25', '', 'Assignment 3 (Professional Studies), 4pm', 'deadline'),
+  E('2027-01-04', '', 'Developmental Phase begins', 'other'),
+  E('2027-04-12', '', 'Consolidation Phase begins (12 hrs teaching)', 'other'),
+  E('2027-04-26', '', 'Embedded Phase begins (16 hrs teaching)', 'other'),
+  E('2027-07-07', '', 'Course ends', 'other')
+];
+if (!state.timetable) { state.timetable = { anchor: '2026-09-28', slots: JSON.parse(JSON.stringify(SEED_TT)), overrides: {} }; }
+if (!state.events) { state.events = JSON.parse(JSON.stringify(SEED_EVENTS)); }
+save();
+
+/* ---- date helpers (local, no time zones) ---- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); const k = (x.getDay() + 6) % 7; return addDays(x, -k); };
+const todayD = () => { const x = new Date(); x.setHours(12, 0, 0, 0); return x; };
+const dayKey = d => DAYS[(d.getDay() + 6) % 7];
+const eventsOn = s => state.events.filter(e => e.start <= s && (e.end || e.start) >= s);
+const isHolidayDay = s => eventsOn(s).some(e => e.cat === 'holiday');
+const mins = (a, b) => { if (!a || !b) return 0; const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number); return h2 * 60 + m2 - h1 * 60 - m1; };
+const timesFor = (day, row) => (day === 'Fri' ? TIMES.fri : TIMES.monThu)[row] || ['', ''];
+const className = id => state.classes.find(c => c.id === id)?.name || id;
+
+/* ---- Week A / B ---- */
+function weekType(d) {
+  const target = monday(d), tt = state.timetable;
+  let w = parse(tt.anchor), label = 'A', run = 0;
+  if (target < w) return tt.overrides[iso(target)] || '';
+  for (let guard = 0; guard < 200; guard++) {
+    const key = iso(w), hol = isHolidayDay(iso(addDays(w, 2)));
+    if (guard > 0) {
+      if (hol) run++;
+      else { label = run >= 2 ? 'A' : (run === 0 || run === 1 ? (label === 'A' ? 'B' : 'A') : label); run = 0; }
+    }
+    if (tt.overrides[key]) label = tt.overrides[key];
+    if (key === iso(target)) return hol ? 'holiday' : label;
+    w = addDays(w, 7);
+  }
+  return '';
+}
+
+/* ---- next timetabled lesson for a class ---- */
+function nextSlot(clsId, from = todayD()) {
+  for (let i = 0; i < 70; i++) {
+    const d = addDays(from, i), dk = dayKey(d);
+    if (!DAYS.includes(dk) || (d.getDay() % 6 === 0)) continue;
+    const s = iso(d); if (isHolidayDay(s)) continue;
+    const wt = weekType(d); if (wt !== 'A' && wt !== 'B') continue;
+    for (const r of ROWS) {
+      const c = state.timetable.slots[`${wt}|${dk}|${r}`];
+      if (c && c.kind === 'teach' && c.cls === clsId) {
+        if (i === 0) { const now = new Date(), [h, m] = timesFor(dk, r)[1].split(':').map(Number); if (now.getHours() * 60 + now.getMinutes() > h * 60 + m) continue; }
+        const [a, b] = timesFor(dk, r); return { date: s, week: wt, day: dk, row: r, start: a, end: b, mins: mins(a, b), room: c.room || '' };
+      }
+    }
+  }
+  return null;
+}
+
+/* ---- today strip ---- */
+function renderToday() {
+  let d = todayD(), label = 'Today';
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  if (d.getDay() === 0 || d.getDay() === 6 || (d.getDay() === 5 && nowMin > 14 * 60) || nowMin > 16 * 60) {
+    let n = addDays(d, 1); while (n.getDay() === 0 || n.getDay() === 6) n = addDays(n, 1); d = n; label = 'Next: ' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+  const s = iso(d), wt = weekType(d), dk = dayKey(d);
+  const hol = eventsOn(s).find(e => e.cat === 'holiday');
+  let html = `<span class="wk">${label}${wt === 'A' || wt === 'B' ? ' · Week ' + wt : ''}</span>`;
+  if (hol) html += `<span class="slot">🌿 ${esc(hol.title)}</span>`;
+  else if (wt === 'A' || wt === 'B') {
+    const live = label === 'Today';
+    ROWS.forEach(r => {
+      const c = state.timetable.slots[`${wt}|${dk}|${r}`]; if (!c) return;
+      const [a, b] = timesFor(dk, r), now = live && mins(a, '00:00') <= 0 && (() => { const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number); return nowMin >= h1 * 60 + m1 && nowMin < h2 * 60 + m2; })();
+      const txt = c.kind === 'teach' ? className(c.cls) : (c.text || KINDS[c.kind]);
+      html += `<span class="slot ${c.kind === 'teach' ? 'teach' : ''} ${now ? 'now' : ''}" ${c.kind === 'teach' ? `data-pickcls="${esc(c.cls)}"` : ''} title="${esc(ROWNAME[r])} ${a}–${b}">${a} ${esc(ROWNAME[r] === 'Registration' ? 'Reg' : r)} · ${esc(txt)}${c.room ? ' · ' + esc(c.room) : ''}</span>`;
+    });
+  }
+  const soon = state.events.filter(e => e.cat === 'deadline' && e.start >= iso(todayD()) && e.start <= iso(addDays(todayD(), 10))).sort((a, b) => a.start.localeCompare(b.start));
+  soon.forEach(e => html += `<span class="slot" style="border-color:#D46A00;background:#FFE6CC">⏰ ${fmtDate(e.start)}: ${esc(e.title)}</span>`);
+  $('todayStrip').innerHTML = html;
+}
+$('todayStrip').addEventListener('click', e => { const p = e.target.closest('[data-pickcls]'); if (p) { currentId = p.dataset.pickcls; try { localStorage.setItem(KEY + '-current', currentId); } catch (x) {} renderAll(); show('overview'); } });
+
+/* ---- timetable grid ---- */
+let ttMode = 'dated', ttOffset = 0;
+function renderTT() {
+  const mon = addDays(monday(todayD()), ttOffset * 7), wt = ttMode === 'dated' ? weekType(mon) : ttMode;
+  const showWt = wt === 'A' || wt === 'B' ? wt : null;
+  $('ttHead').textContent = ttMode === 'dated' ? `Week beginning ${mon.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : `Week ${wt} (every Week ${wt})`;
+  $('ttSub').textContent = ttMode === 'dated' ? (wt === 'holiday' ? 'Holiday week' : showWt ? `This is a Week ${wt}` : 'Week A/B not known for this date') : 'Changes here apply to every Week ' + wt;
+  if (!showWt) { $('ttGrid').innerHTML = `<p class="empty">${wt === 'holiday' ? 'No school this week.' : 'Pick another week.'}</p>`; return; }
+  const today = iso(todayD());
+  let h = '<table class="tt"><tr><th>Period</th>' + DAYS.map((d, i) => {
+    const dt = addDays(mon, i), s = iso(dt);
+    return `<th>${d}${ttMode === 'dated' ? ' ' + dt.getDate() + '/' + (dt.getMonth() + 1) : ''}</th>`;
+  }).join('') + '</tr>';
+  if (ttMode === 'dated') {
+    h += '<tr><td><b>Calendar</b></td>' + DAYS.map((d, i) => { const s = iso(addDays(mon, i)); return `<td style="cursor:default;height:auto">${eventsOn(s).map(e => `<span class="ev c-${e.cat}" data-ev="${e.id}">${esc(e.title)}</span>`).join('')}</td>`; }).join('') + '</tr>';
+  }
+  ROWS.forEach(r => {
+    h += `<tr><td><b>${ROWNAME[r]}</b><span class="sm">${TIMES.monThu[r][0]}–${TIMES.monThu[r][1]}</span></td>`;
+    DAYS.forEach((d, i) => {
+      const key = `${showWt}|${d}|${r}`, c = state.timetable.slots[key], s = iso(addDays(mon, i));
+      const hol = ttMode === 'dated' && isHolidayDay(s);
+      const cl = c ? (c.kind === 'teach' ? 't' : c.kind === 'duty' ? 'd' : 'o') : '';
+      const fri = d === 'Fri' && TIMES.fri[r][0] && TIMES.fri[r][0] !== TIMES.monThu[r][0] ? `<span class="sm">Fri ${TIMES.fri[r][0]}–${TIMES.fri[r][1]}</span>` : '';
+      const body = hol ? '<span class="sm">Holiday</span>' : c ? `${c.kind === 'teach' ? esc(className(c.cls)) : esc(c.text || KINDS[c.kind])}${c.kind === 'teach' && c.text ? `<span class="sm">${esc(c.text)}</span>` : ''}${c.room ? `<span class="sm">${esc(c.room)}</span>` : ''}${c.check ? '<span class="chk">CHECK</span>' : ''}` : '';
+      h += `<td class="cell ${cl} ${ttMode === 'dated' && s === today ? 'today-col' : ''}" data-key="${key}">${body}${!c ? fri : ''}</td>`;
+    });
+    h += '</tr>';
+  });
+  $('ttGrid').innerHTML = h + '</table>';
+  $('ttTimes').innerHTML = '<table><tr><th></th><th>Mon–Thu</th><th>Fri</th></tr>' + ROWS.map(r => `<tr><td>${ROWNAME[r]}</td><td>${TIMES.monThu[r].join('–')}</td><td>${TIMES.fri[r][0] ? TIMES.fri[r].join('–') : '—'}</td></tr>`).join('') + '</table>';
+  ['ttShowA', 'ttShowB', 'ttShowDated'].forEach(id => $(id).classList.add('ghost'));
+  $(ttMode === 'A' ? 'ttShowA' : ttMode === 'B' ? 'ttShowB' : 'ttShowDated').classList.remove('ghost');
+}
+$('ttShowA').onclick = () => { ttMode = 'A'; renderTT(); };
+$('ttShowB').onclick = () => { ttMode = 'B'; renderTT(); };
+$('ttShowDated').onclick = () => { ttMode = 'dated'; renderTT(); };
+$('ttPrev').onclick = () => { ttMode = 'dated'; ttOffset--; renderTT(); };
+$('ttNext').onclick = () => { ttMode = 'dated'; ttOffset++; renderTT(); };
+$('ttThis').onclick = () => { ttMode = 'dated'; ttOffset = 0; renderTT(); };
+$('ovSave').onclick = () => {
+  const v = $('ovWeek').value; if (!v) { toast('Pick a date'); return; }
+  const k = iso(monday(parse(v)));
+  if ($('ovAB').value) state.timetable.overrides[k] = $('ovAB').value; else delete state.timetable.overrides[k];
+  save(); renderAll(); toast('Week set');
+};
+
+/* ---- dialog ---- */
+const dlg = $('dlg');
+function openDlg(html, onSave, onDelete) {
+  $('dlgBody').innerHTML = html + `<div class="row" style="margin-top:14px"><div style="flex:0"><button id="dSave">Save</button></div>${onDelete ? '<div style="flex:0"><button class="ghost" id="dDel">Delete</button></div>' : ''}<div style="flex:0"><button class="ghost" id="dCancel">Cancel</button></div></div>`;
+  $('dSave').onclick = () => { if (onSave() !== false) { dlg.close(); save(); renderAll(); } };
+  if (onDelete) $('dDel').onclick = () => { onDelete(); dlg.close(); save(); renderAll(); };
+  $('dCancel').onclick = () => dlg.close();
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+$('ttGrid').addEventListener('click', e => {
+  const ev = e.target.closest('[data-ev]'); if (ev) { editEvent(ev.dataset.ev); return; }
+  const td = e.target.closest('td.cell'); if (!td) return;
+  const key = td.dataset.key, [w, d, r] = key.split('|'), c = state.timetable.slots[key] || { kind: '' };
+  openDlg(`<h2>Week ${w} · ${d} · ${ROWNAME[r]}</h2>
+    <label for="sKind">What is it?</label><select id="sKind"><option value="">(free)</option>${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label for="sCls">Class (if teaching)</label><select id="sCls">${state.classes.map(x => `<option value="${esc(x.id)}" ${c.cls === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <label for="sText">Label / note</label><input id="sText" value="${esc(c.text || '')}" placeholder="e.g. Main gate, Mentor meeting">
+    <label for="sRoom">Room / place</label><input id="sRoom" value="${esc(c.room || '')}">
+    <label style="font-weight:normal"><input type="checkbox" id="sChk" style="width:auto" ${c.check ? 'checked' : ''}> Needs checking</label>`,
+    () => { const k = $('sKind').value; if (!k) delete state.timetable.slots[key]; else state.timetable.slots[key] = { kind: k, cls: k === 'teach' ? $('sCls').value : undefined, text: $('sText').value.trim(), room: $('sRoom').value.trim(), check: $('sChk').checked }; },
+    state.timetable.slots[key] ? () => delete state.timetable.slots[key] : null);
+});
+
+/* ---- calendar ---- */
+let calMonth = (() => { const t = todayD(); return new Date(t.getFullYear(), t.getMonth(), 1, 12); })();
+function renderCal() {
+  $('calHead').textContent = calMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  $('calLegend').innerHTML = Object.entries(CATS).map(([k, v]) => `<span class="c-${k}">${v}</span>`).join('');
+  const start = monday(calMonth), today = iso(todayD());
+  let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="h">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), s = iso(d);
+    if (i === 35 && d.getMonth() !== calMonth.getMonth()) break;
+    const evs = eventsOn(s), hol = evs.some(e => e.cat === 'holiday');
+    const ab = d.getDay() === 1 ? weekType(d) : '';
+    h += `<div class="d ${d.getMonth() !== calMonth.getMonth() ? 'out' : ''} ${s === today ? 'today' : ''} ${hol ? 'hol' : ''}" data-day="${s}">
+      <div class="n"><span>${d.getDate()}</span><span class="ab">${ab === 'A' || ab === 'B' ? 'Wk ' + ab : ''}</span></div>
+      ${evs.map(e => `<span class="ev c-${e.cat}" data-ev="${e.id}" title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}</div>`;
+  }
+  $('calGrid').innerHTML = h;
+  const up = state.events.filter(e => (e.end || e.start) >= today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 10);
+  $('calUpcoming').innerHTML = up.length ? up.map(e => `<div style="margin:6px 0"><span class="ev c-${e.cat}" data-ev="${e.id}" style="white-space:normal"><b>${fmtDate(e.start)}${e.end && e.end !== e.start ? ' – ' + fmtDate(e.end) : ''}</b><br>${esc(e.title)}</span></div>`).join('') : '<p class="empty">Nothing coming up.</p>';
+}
+function editEvent(id, day) {
+  const e = id ? state.events.find(x => x.id === id) : { start: day || iso(todayD()), end: '', title: '', cat: 'school', note: '' };
+  if (!e) return;
+  openDlg(`<h2>${id ? 'Edit date' : 'New date'}</h2>
+    <label for="eTitle">Title</label><input id="eTitle" value="${esc(e.title)}">
+    <div class="row"><div><label for="eStart">From</label><input type="date" id="eStart" value="${e.start}"></div><div><label for="eEnd">To (optional)</label><input type="date" id="eEnd" value="${e.end && e.end !== e.start ? e.end : ''}"></div></div>
+    <label for="eCat">Type</label><select id="eCat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${e.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <label for="eNote">Note</label><textarea id="eNote">${esc(e.note || '')}</textarea>`,
+    () => {
+      const title = $('eTitle').value.trim(), start = $('eStart').value; if (!title || !start) { toast('Add a title and date'); return false; }
+      let end = $('eEnd').value || start; if (end < start) end = start;
+      const v = { title, start, end, cat: $('eCat').value, note: $('eNote').value.trim() };
+      if (id) Object.assign(e, v); else state.events.push({ id: Math.random().toString(36).slice(2, 10), ...v });
+    }, id ? () => { state.events = state.events.filter(x => x.id !== id); } : null);
+}
+$('calGrid').addEventListener('click', e => { const ev = e.target.closest('[data-ev]'); if (ev) { editEvent(ev.dataset.ev); return; } const d = e.target.closest('[data-day]'); if (d) editEvent(null, d.dataset.day); });
+$('calUpcoming').addEventListener('click', e => { const ev = e.target.closest('[data-ev]'); if (ev) editEvent(ev.dataset.ev); });
+$('calAdd').onclick = () => editEvent(null);
+$('calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1, 12); renderCal(); };
+$('calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1, 12); renderCal(); };
+$('calToday').onclick = () => { const t = todayD(); calMonth = new Date(t.getFullYear(), t.getMonth(), 1, 12); renderCal(); };
+$('calIcsBtn').onclick = () => $('calIcs').click();
+$('calIcs').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const text = (await f.text()).replace(/\r?\n[ \t]/g, '');
+  let added = 0, skipped = 0;
+  const guess = t => /half.?term|holiday|break|bank hol|christmas|easter/i.test(t) ? 'holiday' : /itap/i.test(t) ? 'itap' : /deadline|hand in|submission|due/i.test(t) ? 'deadline' : /universit|roehampton|\bPS\b|subject \d/i.test(t) ? 'university' : /observ/i.test(t) ? 'observation' : 'other';
+  const dt = v => { const m = v.match(/(\d{4})(\d{2})(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
+  for (const block of text.split('BEGIN:VEVENT').slice(1)) {
+    const get = k => { const m = block.match(new RegExp('^' + k + '[^:\\n]*:(.*)$', 'm')); return m ? m[1].trim() : ''; };
+    if (/^RRULE/m.test(block)) { skipped++; continue; }
+    const title = get('SUMMARY').replace(/\\,/g, ',').replace(/\\n/g, ' ').replace(/\\/g, ''), startRaw = get('DTSTART'), endRaw = get('DTEND');
+    let start = dt(startRaw), end = dt(endRaw) || start; if (!title || !start) continue;
+    if (start < '2026-08-01' || start > '2027-08-31') continue;
+    if (!/T/.test(startRaw) && end > start) end = iso(addDays(parse(end), -1)); // all-day end is exclusive
+    if (/T/.test(startRaw)) { const tm = startRaw.match(/T(\d{2})(\d{2})/); if (tm && !/Z$/.test(startRaw)) { } }
+    if (state.events.some(e => e.start === start && e.title === title)) continue;
+    state.events.push({ id: Math.random().toString(36).slice(2, 10), start, end, title, cat: guess(title), note: 'Imported' }); added++;
+  }
+  ev.target.value = ''; save(); renderAll(); toast(`Added ${added} dates${skipped ? `, skipped ${skipped} repeating events` : ''}`);
+};
+
+function renderNextSlot() { const n = nextSlot(cls().id); $('ovSlot').innerHTML = n ? `On your timetable: <b>${fmtDate(n.date)}</b>, Week ${n.week}, ${ROWNAME[n.row]} ${n.start}–${n.end} (${n.mins} mins)${n.room ? ', ' + esc(n.room) : ''}` : ''; }
+/* ---- link the plan tab to the timetable ---- */
+function suggestNext() {
+  const c = cls(), n = nextSlot(c.id);
+  let box = $('nlSuggest');
+  if (!box) { box = document.createElement('div'); box.id = 'nlSuggest'; box.className = 'warn'; box.style.marginTop = '10px'; $('nlTopic').parentElement.insertBefore(box, $('nlTopic').previousElementSibling); }
+  if (!n) { box.innerHTML = 'No timetabled lesson found for this class in the next 10 weeks. Check <b>My timetable</b>.'; return; }
+  box.innerHTML = `Next on your timetable: <b>${fmtDate(n.date)} · Week ${n.week} · ${ROWNAME[n.row]} ${n.start}–${n.end}</b> (${n.mins} mins${n.room ? ', ' + esc(n.room) : ''}) <button class="small" id="useSlot" style="margin-left:6px">Use this</button>`;
+  $('useSlot').onclick = () => { $('nlDate').value = n.date; $('nlMins').value = n.mins; toast('Date and length filled in'); };
+}
 
 renderAll();
 </script>
