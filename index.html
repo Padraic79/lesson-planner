@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Planner · Computing</title>
+<style>
+  :root{
+    --red:#A10010; --crest:#D80000; --gold:#F4E512; --dark:#5C0A12; --ink:#1E2A33; --grey:#5B6B76;
+    --pale:#F7F3F3; --palegold:#FFF9CF; --line:#E3D3D3; --green:#2E7D32; --amber:#B26A00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#FBF8F8;font-size:16px}
+  h1,h2,h3{font-family:Cambria,Caladea,Georgia,serif;color:var(--red);margin:0 0 .5rem}
+  header{background:var(--red);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-bottom:6px solid var(--gold)}
+  header h1{color:#fff;font-size:1.5rem;margin:0}
+  header .sub{opacity:.85;font-size:.9rem}
+  header select{width:auto;font-size:1.1rem;padding:8px 12px;border-radius:8px;border:2px solid var(--gold);background:#fff;color:var(--ink);font-weight:bold;min-width:220px}
+  header .spacer{flex:1}
+  header button{background:var(--gold);color:var(--dark);border:0}
+  main{max-width:1200px;margin:0 auto;padding:20px}
+  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  nav.tabs button{background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:bold}
+  nav.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card.gold{background:var(--palegold);border-color:var(--gold)}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:.95rem}
+  .kv dt{color:var(--grey);font-weight:bold}
+  .kv dd{margin:0}
+  label{display:block;font-weight:bold;font-size:.85rem;color:var(--grey);margin:10px 0 4px}
+  input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #CDBFBF;border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:70px;resize:vertical}
+  button{font:inherit;font-weight:bold;padding:8px 14px;border-radius:8px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--red)}
+  button.small{padding:4px 10px;font-size:.85rem}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row > *{flex:1;min-width:120px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th{background:var(--red);color:#fff;text-align:left;padding:7px 8px}
+  td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+  tr:nth-child(even) td{background:var(--pale)}
+  .pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:bold;background:var(--pale);border:1px solid var(--line)}
+  .pill.g{background:#E6F4E6;border-color:#9CCB9C;color:var(--green)}
+  .pill.a{background:#FFF1D6;border-color:#E8C27A;color:var(--amber)}
+  .pill.r{background:#F9E1E1;border-color:#E2A7A7;color:var(--red)}
+  .needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .need{background:var(--palegold);border:1px solid var(--gold);border-radius:10px;padding:6px 10px;font-size:.9rem}
+  .need b{color:var(--red)}
+  .muted{color:var(--grey);font-size:.88rem}
+  .bar{height:14px;border-radius:7px;overflow:hidden;display:flex;background:var(--pale);margin-top:6px}
+  .bar span{display:block;height:100%}
+  pre.brief{white-space:pre-wrap;background:#fff;border:1px dashed var(--red);border-radius:10px;padding:14px;font-family:Calibri,Carlito,Arial,sans-serif;font-size:.92rem;max-height:460px;overflow:auto}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1}
+  .empty{color:var(--grey);font-style:italic}
+  .warn{background:#FFF1D6;border:1px solid #E8C27A;border-radius:10px;padding:10px 12px;font-size:.9rem}
+  .hidden{display:none}
+  footer{text-align:center;color:var(--grey);font-size:.8rem;padding:24px}
+  @media print{header,nav.tabs,button,footer{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Computing Lesson Planner</h1>
+    <div class="sub">The Douay Martyrs Catholic School</div>
+  </div>
+  <select id="classPick" aria-label="Choose a class"></select>
+  <div class="spacer"></div>
+  <button class="small" id="btnNewClass">+ Class</button>
+</header>
+
+<main>
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="history">Lessons taught</button>
+    <button data-tab="profile">Class profile</button>
+    <button data-tab="plan">Plan next lesson</button>
+    <button data-tab="data">Backup &amp; export</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section id="tab-overview">
+    <div class="grid">
+      <div class="card">
+        <h2 id="ovTitle">Class</h2>
+        <dl class="kv" id="ovKv"></dl>
+        <div style="margin-top:12px"><button class="ghost small" id="btnEditClass">Edit class details</button></div>
+      </div>
+      <div class="card gold">
+        <h3>Next lesson</h3>
+        <div id="ovNext"></div>
+        <div style="margin-top:12px"><button class="small" data-goto="plan">Plan it →</button></div>
+      </div>
+      <div class="card">
+        <h3>Who's in the class</h3>
+        <div id="ovProfile"></div>
+      </div>
+      <div class="card">
+        <h3>Last lesson</h3>
+        <div id="ovLast"></div>
+        <div id="ovExit"></div>
+      </div>
+      <div class="card">
+        <h3>Key words taught</h3>
+        <div id="ovWords"></div>
+      </div>
+      <div class="card">
+        <h3>Watch for</h3>
+        <div id="ovWatch"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <h2>Log a lesson</h2>
+      <div class="row">
+        <div><label for="hDate">Date</label><input type="date" id="hDate"></div>
+        <div style="flex:.6"><label for="hNum">Lesson no.</label><input id="hNum" placeholder="e.g. L8"></div>
+        <div style="flex:2"><label for="hTitle">Topic / title</label><input id="hTitle" placeholder="e.g. Databases review: Escape the Library"></div>
+      </div>
+      <div class="row">
+        <div><label for="hHow">How it went</label>
+          <select id="hHow"><option value="g">Went well</option><option value="a" selected>OK</option><option value="r">Tough</option></select></div>
+        <div><label for="hObs">Observed?</label>
+          <select id="hObs"><option value="">No</option><option value="yes">Yes</option></select></div>
+        <div><label for="hFiles">Pack / file name</label><input id="hFiles" placeholder="e.g. Y8 Databases Review - Pack.zip"></div>
+      </div>
+      <label>Exit ticket: how many pupils…</label>
+      <div class="row">
+        <div><label for="hGot">Got it</label><input type="number" min="0" id="hGot"></div>
+        <div><label for="hNearly">Nearly</label><input type="number" min="0" id="hNearly"></div>
+        <div><label for="hNot">Not yet</label><input type="number" min="0" id="hNot"></div>
+      </div>
+      <label for="hNotes">Notes (what happened, misconceptions, behaviour, what to do next time)</label>
+      <textarea id="hNotes"></textarea>
+      <div style="margin-top:10px" class="row">
+        <div style="flex:0"><button id="btnLog">Save lesson</button></div>
+        <div style="flex:0"><button class="ghost" id="btnLogCancel">Clear</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Lessons taught</h2>
+      <div id="histTable"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="tab-profile" class="hidden">
+    <div class="warn" style="margin-bottom:14px">Numbers and needs only. <b>No pupil names</b> or anything that could identify a pupil. This data stays in this browser; use <b>Backup &amp; export</b> to save a copy to your school OneDrive.</div>
+    <div class="grid">
+      <div class="card">
+        <h2>Class size</h2>
+        <div class="row">
+          <div><label for="pTotal">Number of pupils</label><input type="number" min="0" id="pTotal"></div>
+          <div><label for="pSeats">Computers in room</label><input type="number" min="0" id="pSeats"></div>
+        </div>
+        <label for="pAbility">Attainment / pace</label>
+        <input id="pAbility" placeholder="e.g. mixed ability, slower to pick up new concepts">
+        <label for="pBehaviour">Behaviour and routines</label>
+        <textarea id="pBehaviour" placeholder="e.g. entry routine: sit, whiteboard out, Do Now, then computer on"></textarea>
+        <label for="pTargets">Mentor targets to work on</label>
+        <textarea id="pTargets" placeholder="e.g. pupils do more of the work than the teacher; more cold-calling"></textarea>
+        <label for="pObsDate">Next observation date</label>
+        <input type="date" id="pObsDate">
+        <div style="margin-top:12px"><button id="btnSaveProfile">Save profile</button></div>
+      </div>
+      <div class="card">
+        <h2>SEND, EAL and other needs</h2>
+        <div class="row">
+          <div><label for="nType">Need</label>
+            <select id="nType">
+              <option>ASD</option><option>ADHD</option><option>Dyslexia</option><option>Dyspraxia</option>
+              <option>SEMH</option><option>Speech &amp; language</option><option>Hearing impairment</option><option>Visual impairment</option>
+              <option>EAL (new to English)</option><option>EAL (developing)</option><option>EAL (fluent)</option>
+              <option>Pupil premium</option><option>High prior attainment</option><option>EHCP</option><option>Other</option>
+            </select></div>
+          <div style="flex:.5"><label for="nCount">How many</label><input type="number" min="1" value="1" id="nCount"></div>
+        </div>
+        <label for="nStrat">What works / what I do (strategy)</label>
+        <input id="nStrat" placeholder="e.g. mini-task, check back after 5 mins; visual word list">
+        <div style="margin-top:10px"><button id="btnAddNeed">Add need</button></div>
+        <div id="needsTable" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>Key words taught</h2>
+        <label for="kwIn">Add words (comma separated)</label>
+        <div class="row"><div style="flex:3"><input id="kwIn" placeholder="e.g. field, record, primary key"></div><div style="flex:0"><button id="btnAddKw">Add</button></div></div>
+        <div id="kwList" class="needs"></div>
+      </div>
+      <div class="card">
+        <h2>Misconceptions spotted</h2>
+        <label for="misIn">Add one</label>
+        <div class="row"><div style="flex:3"><input id="misIn" placeholder="e.g. mixes up field and record"></div><div style="flex:0"><button id="btnAddMis">Add</button></div></div>
+        <div id="misList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Plan the next lesson</h2>
+        <div class="row">
+          <div style="flex:.6"><label for="nlNum">Lesson no.</label><input id="nlNum"></div>
+          <div><label for="nlDate">Date</label><input type="date" id="nlDate"></div>
+          <div style="flex:.6"><label for="nlMins">Minutes</label><input type="number" id="nlMins"></div>
+        </div>
+        <label for="nlTopic">Topic</label>
+        <input id="nlTopic" placeholder="What is the lesson about?">
+        <label for="nlType">Type of lesson</label>
+        <select id="nlType">
+          <option>New content</option><option>Practice / consolidation</option><option>Review / revision</option>
+          <option>Assessment / test</option><option>Test feedback (DIRT)</option><option>Project / making</option><option>Cover / power-cut (unplugged)</option>
+        </select>
+        <label for="nlActivity">Main activity idea (optional)</label>
+        <textarea id="nlActivity" placeholder="e.g. pupils make their own form in Canva; pair programming; padlock game"></textarea>
+        <div class="row">
+          <div><label for="nlObs">Observed lesson?</label>
+            <select id="nlObs"><option value="">No</option><option value="yes">Yes</option></select></div>
+          <div><label for="nlFocus">Observation / ITAP focus</label><input id="nlFocus" placeholder="e.g. Talk for Learning"></div>
+        </div>
+        <label>Include in the pack</label>
+        <div class="row" style="font-weight:normal">
+          <label style="font-weight:normal"><input type="checkbox" id="inSlides" checked style="width:auto"> Slides (PowerPoint)</label>
+          <label style="font-weight:normal"><input type="checkbox" id="inWs" checked style="width:auto"> Worksheet (Word)</label>
+          <label style="font-weight:normal"><input type="checkbox" id="inPlan" checked style="width:auto"> Lesson plan (Word)</label>
+          <label style="font-weight:normal"><input type="checkbox" id="inRef" checked style="width:auto"> Reflection / prayer</label>
+        </div>
+        <label for="nlExtra">Anything else Claude should know</label>
+        <textarea id="nlExtra"></textarea>
+        <div class="row" style="margin-top:12px">
+          <div style="flex:0"><button id="btnBrief">Build the brief</button></div>
+          <div style="flex:0"><button class="ghost" id="btnSaveNext">Save as "next lesson"</button></div>
+        </div>
+      </div>
+      <div class="card gold">
+        <h2>Brief for Claude</h2>
+        <p class="muted">Copy this, then paste it into a new chat in your <b>Teaching Apprenticeship PA</b> Project.</p>
+        <pre class="brief" id="brief"><span class="empty">Fill in the form and press "Build the brief".</span></pre>
+        <div class="row" style="margin-top:10px">
+          <div style="flex:0"><button id="btnCopy">Copy brief</button></div>
+          <div style="flex:0"><a href="https://claude.ai/projects" target="_blank" rel="noopener"><button class="ghost">Open Claude</button></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section id="tab-data" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Back up</h2>
+        <p class="muted">Your data lives only in this browser. Download a backup and keep it on your school OneDrive. Import it on another computer to carry on there.</p>
+        <div class="row">
+          <div style="flex:0"><button id="btnExport">Download backup (.json)</button></div>
+          <div style="flex:0"><button class="ghost" id="btnImportBtn">Import backup</button><input type="file" id="fileImport" accept=".json,application/json" class="hidden"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Class Tracker for Claude</h2>
+        <p class="muted">Builds the Class Tracker table (all classes) in the same format as your Project file "05 - Lesson Planning/Class Tracker.md". Copy it and ask Claude to replace the tracker with it.</p>
+        <div class="row">
+          <div style="flex:0"><button id="btnTracker">Copy Class Tracker</button></div>
+          <div style="flex:0"><button class="ghost" id="btnTrackerDl">Download .md</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Start again</h2>
+        <p class="muted">Removes everything you've saved in this browser and loads the starting classes again.</p>
+        <button class="ghost" id="btnReset">Reset all data</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <h3>Delete this class</h3>
+        <button class="ghost" id="btnDelClass">Delete the selected class</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- class editor -->
+  <section id="classEditor" class="hidden">
+    <div class="card">
+      <h2 id="ceTitle">Class details</h2>
+      <div class="row">
+        <div><label for="ceName">Class name</label><input id="ceName" placeholder="e.g. 8B"></div>
+        <div><label for="ceYear">Year</label><input type="number" id="ceYear"></div>
+        <div><label for="ceMins">Lesson length (mins)</label><input type="number" id="ceMins"></div>
+      </div>
+      <div class="row">
+        <div><label for="ceCourse">Course / spec</label><input id="ceCourse" placeholder="e.g. KS3 Computing / GCSE OCR J277"></div>
+        <div><label for="ceUnit">Unit now</label><input id="ceUnit"></div>
+      </div>
+      <label for="ceTimetable">Timetable</label>
+      <input id="ceTimetable" placeholder="e.g. Week A Fri P3, Week B Tue P4">
+      <label for="ceNotes">Standing notes</label>
+      <textarea id="ceNotes"></textarea>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:0"><button id="ceSave">Save</button></div>
+        <div style="flex:0"><button class="ghost" id="ceCancel">Cancel</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<footer>Data is stored only in this browser. No pupil names. · Built for Padraic Doyle, Computing, The Douay Martyrs Catholic School</footer>
+
+<script>
+/* ---------- starting data: classes only, no pupil data ---------- */
+const SEED = {
+  version: 1,
+  classes: [
+    { id: '8B', name: '8B', year: 8, course: 'KS3 Computing', unit: 'Databases (Autumn 2)', mins: 75,
+      timetable: '3 lessons a fortnight', notes: 'One lesson ahead of 8C. Work set via Google Classroom. Prefers one simple model slide pupils copy over multi-step worksheets.',
+      profile: { total: '', seats: '', ability: 'Mixed ability, slower to pick up new concepts',
+        behaviour: 'Entry routine: sit, whiteboard + marker out, Do Now on whiteboard, then computer on (no whiteboard/marker = remain standing). Expectations: teacher talks = silence; anybody talks = silence; nothing else accepted.',
+        targets: 'Pupils do more of the work than the teacher.', obsDate: '', needs: [] },
+      keywords: ['database', 'table', 'field', 'record', 'data type', 'primary key', 'form'],
+      misconceptions: ['Mixes up field and record'],
+      lessons: [
+        { date: '2026-11-30', num: 'L6', title: "Vet's website form inputs/fields → database table (3-task chunked worksheet)", how: 'g', obs: 'yes', files: '', got: '', nearly: '', not: '', notes: 'Observed. Went well.' },
+        { date: '2026-12-01', num: 'L7', title: 'Copy the gym model (form + table), then make own in Canva (club / library / pet adoption)', how: 'a', obs: '', files: 'Y8 Databases L7 - 8B.zip', got: '', nearly: '', not: '', notes: 'New entry routine and expectations slides from this lesson.' }
+      ],
+      next: { num: '', topic: 'Databases review: Escape the Library (padlock game)', date: '', mins: 75, type: 'Review / revision', activity: '', files: 'Y8 Databases Review - Pack.zip' } },
+    { id: '8C', name: '8C', year: 8, course: 'KS3 Computing', unit: 'Databases (Autumn 2)', mins: 60,
+      timetable: '3 lessons a fortnight, incl. Week A Fri P4 (Friday periods are 1 hour)', notes: 'One lesson behind 8B. Lesson plans must say what is done for SEND/EAL pupils.',
+      profile: { total: '', seats: '', ability: 'Mixed ability', behaviour: '', targets: '', obsDate: '',
+        needs: [{ type: 'SEND', count: 1, strat: 'Set a mini-task and check back after about 5 minutes, then set the next one.' }] },
+      keywords: ['database', 'table', 'field', 'record', 'data type'],
+      misconceptions: [],
+      lessons: [ { date: '', num: 'L5', title: 'Databases Lesson 5', how: 'a', obs: '', files: '', got: '', nearly: '', not: '', notes: '' } ],
+      next: { num: 'L6', topic: "Vet's website form → database table", date: '', mins: 60, type: 'New content', activity: '', files: '' } },
+    { id: '9C', name: '9C', year: 9, course: 'KS3 Computing', unit: 'Python programming: Sequence', mins: 60,
+      timetable: 'Once a week: Week A Fri P3, Week B Tue P4 (14:00)', notes: 'Keep the same pairs for the next lesson.',
+      profile: { total: '', seats: '', ability: '', behaviour: '', targets: '', obsDate: '', needs: [] },
+      keywords: ['sequence', 'input', 'output', 'variable', 'string'],
+      misconceptions: [],
+      lessons: [
+        { date: '2026-11-24', num: 'L3', title: 'Cinema ticket program: copy into IDLE and run; some changed inputs/outputs', how: 'a', obs: '', files: '', got: '', nearly: '', not: '', notes: '' },
+        { date: '2026-12-04', num: 'L4', title: 'Pair programming (driver/navigator): predict + run, debug 4 bugs, football shirt printer (ITAP 3 Talk for Learning)', how: 'a', obs: '', files: '9C L4 - Pair Programming Pack.zip', got: '', nearly: '', not: '', notes: '' }
+      ],
+      next: { num: 'L5', topic: 'Data types and calculations (int(), operators)', date: '', mins: 60, type: 'New content', activity: 'Pair programming, same pairs', files: '' } },
+    { id: 'Y10', name: 'Year 10', year: 10, course: 'GCSE OCR J277', unit: '1.2 Data representation', mins: 75,
+      timetable: '', notes: 'Padraic now leads the lessons. Pupils use notebooks ("NOTEBOOK" boxes on slides). Printed exam-style sheets answered by hand.',
+      profile: { total: '', seats: '', ability: '', behaviour: '', targets: 'Pupils should do more of the work than the teacher; printed sheets answered by hand, as in the exam.', obsDate: '', needs: [] },
+      keywords: ['bit', 'nibble', 'byte', 'binary', 'hexadecimal', 'overflow', 'binary shift', 'ASCII', 'Unicode', 'pixel', 'resolution', 'colour depth', 'metadata', 'sample rate', 'bit depth', 'lossy', 'lossless'],
+      misconceptions: [],
+      lessons: [
+        { date: '2026-12-03', num: 'L7', title: 'Images, sound and compression (Craig \'n\' Dave 20–22)', how: 'a', obs: '', files: 'Y10 L7 - Pack.zip', got: '', nearly: '', not: '', notes: 'Homework: finish the exam practice booklet.' },
+        { date: '2026-12-08', num: 'L11', title: 'Revision: noughts-and-crosses retrieval, RAG checklist, Tasks 1–3', how: 'a', obs: '', files: 'Y10 Revision L11 - Pack.zip', got: '', nearly: '', not: '', notes: 'Planned.' }
+      ],
+      next: { num: 'Test', topic: '1.2 end-of-unit test (Thu 10 Dec); feedback Tue 15 Dec', date: '2026-12-10', mins: 75, type: 'Assessment / test', activity: '', files: '' } }
+  ]
+};
+
+/* ---------- storage ---------- */
+const KEY = 'dm-lesson-planner-v1';
+let mem = null; // fallback if storage is blocked
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+  return mem || JSON.parse(JSON.stringify(SEED));
+}
+function save() {
+  mem = state;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast('Could not save in this browser: download a backup.'); }
+}
+let state = load();
+let currentId = (() => { try { return localStorage.getItem(KEY + '-current'); } catch (e) { return null; } })() || state.classes[0]?.id;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cls = () => state.classes.find(c => c.id === currentId) || state.classes[0];
+const fmtDate = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const HOW = { g: ['Went well', 'g'], a: ['OK', 'a'], r: ['Tough', 'r'] };
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Copied'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e2) { toast('Select the text and copy it'); } ta.remove(); }
+}
+function download(name, text, type = 'text/plain') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const sortedLessons = c => [...c.lessons].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+/* ---------- render ---------- */
+function renderPicker() {
+  $('classPick').innerHTML = state.classes.map(c => `<option value="${esc(c.id)}" ${c.id === currentId ? 'selected' : ''}>${esc(c.name)} · ${esc(c.unit || c.course)}</option>`).join('');
+}
+function needsSummary(c) {
+  const p = c.profile, n = p.needs || [];
+  if (!p.total && !n.length) return '<p class="empty">Not filled in yet. Go to Class profile.</p>';
+  return `<p><b>${esc(p.total || '?')}</b> pupils${p.seats ? ` · ${esc(p.seats)} computers` : ''}</p>` +
+    (n.length ? `<div class="needs">${n.map(x => `<div class="need"><b>${esc(x.count)} × ${esc(x.type)}</b>${x.strat ? `<br><span class="muted">${esc(x.strat)}</span>` : ''}</div>`).join('')}</div>` : '<p class="muted">No needs recorded.</p>');
+}
+function exitBar(l) {
+  const g = +l.got || 0, a = +l.nearly || 0, r = +l.not || 0, t = g + a + r;
+  if (!t) return '';
+  const pc = x => (x / t * 100).toFixed(0);
+  return `<div class="muted" style="margin-top:8px">Exit ticket: ${g} got it · ${a} nearly · ${r} not yet</div>
+    <div class="bar"><span style="width:${pc(g)}%;background:#7BBF7B"></span><span style="width:${pc(a)}%;background:#F0C060"></span><span style="width:${pc(r)}%;background:#D86A6A"></span></div>`;
+}
+function renderOverview() {
+  const c = cls();
+  $('ovTitle').textContent = c.name;
+  $('ovKv').innerHTML = [['Year', c.year], ['Course', c.course], ['Unit now', c.unit], ['Lesson length', c.mins ? c.mins + ' mins' : ''], ['Timetable', c.timetable], ['Lessons logged', c.lessons.length], ['Notes', c.notes]]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v) || '<span class="empty">—</span>'}</dd>`).join('');
+  const n = c.next || {};
+  $('ovNext').innerHTML = n.topic ? `<p style="font-size:1.1rem"><b>${esc(n.num ? n.num + ': ' : '')}${esc(n.topic)}</b></p><p class="muted">${esc(n.type || '')}${n.date ? ' · ' + fmtDate(n.date) : ''}${n.mins ? ' · ' + n.mins + ' mins' : ''}${n.files ? '<br>Files: ' + esc(n.files) : ''}</p>` : '<p class="empty">Nothing planned yet.</p>';
+  $('ovProfile').innerHTML = needsSummary(c);
+  const last = sortedLessons(c).slice(-1)[0];
+  $('ovLast').innerHTML = last ? `<p><b>${esc(last.num ? last.num + ': ' : '')}${esc(last.title)}</b></p><p class="muted">${fmtDate(last.date)} <span class="pill ${HOW[last.how]?.[1] || ''}">${HOW[last.how]?.[0] || ''}</span>${last.obs ? ' <span class="pill">Observed</span>' : ''}</p>${last.notes ? `<p>${esc(last.notes)}</p>` : ''}` : '<p class="empty">No lessons logged yet.</p>';
+  $('ovExit').innerHTML = last ? exitBar(last) : '';
+  $('ovWords').innerHTML = c.keywords.length ? `<div class="needs">${c.keywords.map(w => `<span class="pill">${esc(w)}</span>`).join('')}</div>` : '<p class="empty">None yet.</p>';
+  const watch = [];
+  if (c.misconceptions.length) watch.push('<b>Misconceptions:</b><ul>' + c.misconceptions.map(m => `<li>${esc(m)}</li>`).join('') + '</ul>');
+  if (c.profile.targets) watch.push(`<b>Mentor targets:</b><p>${esc(c.profile.targets)}</p>`);
+  if (c.profile.obsDate) watch.push(`<b>Next observation:</b> ${fmtDate(c.profile.obsDate)}`);
+  if (c.profile.behaviour) watch.push(`<b>Routines:</b><p class="muted">${esc(c.profile.behaviour)}</p>`);
+  $('ovWatch').innerHTML = watch.join('') || '<p class="empty">Nothing recorded.</p>';
+}
+let editingLesson = null;
+function renderHistory() {
+  const c = cls(), ls = sortedLessons(c).reverse();
+  $('histTable').innerHTML = ls.length ? `<table><tr><th>Date</th><th>No.</th><th>Topic</th><th>How</th><th>Exit ticket</th><th>Notes</th><th></th></tr>` +
+    ls.map(l => { const i = c.lessons.indexOf(l); const t = (+l.got || 0) + (+l.nearly || 0) + (+l.not || 0);
+      return `<tr><td>${fmtDate(l.date)}</td><td>${esc(l.num)}</td><td><b>${esc(l.title)}</b>${l.files ? `<br><span class="muted">${esc(l.files)}</span>` : ''}${l.obs ? ' <span class="pill">Observed</span>' : ''}</td>
+      <td><span class="pill ${HOW[l.how]?.[1] || ''}">${HOW[l.how]?.[0] || ''}</span></td>
+      <td>${t ? `${l.got || 0} / ${l.nearly || 0} / ${l.not || 0}` : ''}</td><td>${esc(l.notes)}</td>
+      <td><button class="ghost small" data-edit="${i}">Edit</button> <button class="ghost small" data-del="${i}">✕</button></td></tr>`; }).join('') + '</table>'
+    : '<p class="empty">No lessons logged yet.</p>';
+}
+function renderProfile() {
+  const c = cls(), p = c.profile;
+  $('pTotal').value = p.total || ''; $('pSeats').value = p.seats || ''; $('pAbility').value = p.ability || '';
+  $('pBehaviour').value = p.behaviour || ''; $('pTargets').value = p.targets || ''; $('pObsDate').value = p.obsDate || '';
+  $('needsTable').innerHTML = (p.needs || []).length ? '<table><tr><th>Need</th><th>How many</th><th>Strategy</th><th></th></tr>' +
+    p.needs.map((n, i) => `<tr><td><b>${esc(n.type)}</b></td><td>${esc(n.count)}</td><td>${esc(n.strat)}</td><td><button class="ghost small" data-delneed="${i}">✕</button></td></tr>`).join('') + '</table>'
+    : '<p class="empty">No needs added.</p>';
+  $('kwList').innerHTML = c.keywords.map((w, i) => `<span class="pill">${esc(w)} <a href="#" data-delkw="${i}" style="color:var(--red);text-decoration:none">✕</a></span>`).join('');
+  $('misList').innerHTML = c.misconceptions.length ? '<ul>' + c.misconceptions.map((m, i) => `<li>${esc(m)} <a href="#" data-delmis="${i}" style="color:var(--red);text-decoration:none">✕</a></li>`).join('') + '</ul>' : '<p class="empty">None yet.</p>';
+}
+function renderPlan() {
+  const c = cls(), n = c.next || {};
+  $('nlNum').value = n.num || ''; $('nlDate').value = n.date || ''; $('nlMins').value = n.mins || c.mins || '';
+  $('nlTopic').value = n.topic || ''; $('nlType').value = n.type || 'New content'; $('nlActivity').value = n.activity || '';
+  $('nlObs').value = n.obs || ''; $('nlFocus').value = n.focus || ''; $('nlExtra').value = n.extra || '';
+}
+function renderAll() { renderPicker(); renderOverview(); renderHistory(); renderProfile(); renderPlan(); }
+
+/* ---------- brief ---------- */
+function readNext() {
+  return { num: $('nlNum').value.trim(), date: $('nlDate').value, mins: +$('nlMins').value || '', topic: $('nlTopic').value.trim(), type: $('nlType').value,
+    activity: $('nlActivity').value.trim(), obs: $('nlObs').value, focus: $('nlFocus').value.trim(), extra: $('nlExtra').value.trim(), files: cls().next?.files || '' };
+}
+function buildBrief() {
+  const c = cls(), n = readNext(), p = c.profile, ls = sortedLessons(c);
+  const recent = ls.slice(-4);
+  const last = ls.slice(-1)[0];
+  const lines = [];
+  lines.push(`Make the next lesson for ${c.name} (Year ${c.year}, ${c.course}).`, '');
+  lines.push(`LESSON: ${n.num ? n.num + ' – ' : ''}${n.topic || '(topic to decide: suggest the next step in the unit)'}`);
+  lines.push(`Type: ${n.type}. Length: ${n.mins || c.mins} minutes.${n.date ? ' Date: ' + fmtDate(n.date) + '.' : ''}`);
+  if (n.obs) lines.push(`This lesson is OBSERVED.${n.focus ? ' Focus: ' + n.focus + '.' : ''}`);
+  else if (n.focus) lines.push(`Focus: ${n.focus}.`);
+  if (n.activity) lines.push(`Main activity idea: ${n.activity}`);
+  lines.push('', `UNIT: ${c.unit}`);
+  if (recent.length) {
+    lines.push('Recent lessons:');
+    recent.forEach(l => lines.push(`- ${l.num ? l.num + ' ' : ''}${l.date ? '(' + fmtDate(l.date) + ') ' : ''}${l.title} – ${HOW[l.how]?.[0] || ''}${l.notes ? '. ' + l.notes : ''}`));
+  }
+  if (last && ((+last.got || 0) + (+last.nearly || 0) + (+last.not || 0))) lines.push(`Last exit ticket: ${last.got || 0} got it, ${last.nearly || 0} nearly, ${last.not || 0} not yet.`);
+  if (c.keywords.length) lines.push(`Key words already taught: ${c.keywords.join(', ')}.`);
+  if (c.misconceptions.length) lines.push(`Misconceptions to tackle: ${c.misconceptions.join('; ')}.`);
+  lines.push('', 'CLASS:');
+  lines.push(`- ${p.total || '?'} pupils${p.seats ? ', ' + p.seats + ' computers' : ''}.${p.ability ? ' ' + p.ability + '.' : ''}`);
+  (p.needs || []).forEach(x => lines.push(`- ${x.count} × ${x.type}${x.strat ? ': ' + x.strat : ''}`));
+  if (!(p.needs || []).length) lines.push('- No SEND/EAL needs recorded.');
+  if (p.behaviour) lines.push(`- Behaviour/routines: ${p.behaviour}`);
+  if (p.targets) lines.push(`- Mentor targets: ${p.targets}`);
+  if (c.notes) lines.push(`- Notes: ${c.notes}`);
+  lines.push('', 'MAKE:');
+  const parts = [];
+  if ($('inSlides').checked) parts.push('slides in my Douay Martyrs format (Entering the room + Expectations where used, Do Now, unit mind map, Know/Understand/Be able to objectives, Key words with pictures, Main task with time + challenge box, answer slides, Plenary 3-2-1)' + ($('inRef').checked ? ', ending with a Reflection (pause, ponder, pray)' : ''));
+  if ($('inWs').checked) parts.push('a printed worksheet (worked example at the top of each task, 3–4 core tasks + 2–3 challenges)');
+  if ($('inPlan').checked) parts.push('a lesson plan with timings, what I do for SEND and EAL pupils, Big Book of Computing Pedagogy page references and Teachers\' Standards');
+  parts.forEach(x => lines.push('- ' + x));
+  lines.push('- Everything in one zip, then update the Class Tracker.');
+  if (n.extra) lines.push('', 'ALSO: ' + n.extra);
+  return lines.join('\n');
+}
+
+/* ---------- tracker export ---------- */
+function trackerMd() {
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const cell = s => String(s || '').replace(/\|/g, '/').replace(/\n+/g, ' ');
+  const rows = state.classes.map(c => {
+    const last = sortedLessons(c).slice(-1)[0];
+    const lastTxt = last ? `${last.num || ''} ${last.date ? '(' + fmtDate(last.date) + ')' : ''}: ${last.title}${last.notes ? '. ' + last.notes : ''}` : '';
+    const n = c.next || {};
+    const nextTxt = n.topic ? `${n.num || ''}${n.date ? ' (' + fmtDate(n.date) + ')' : ''}${n.mins ? ', ' + n.mins + ' mins' : ''}: ${n.topic}${n.files ? '. Files: "' + n.files + '"' : ''}` : '';
+    const needs = (c.profile.needs || []).map(x => `${x.count} × ${x.type}${x.strat ? ' (' + x.strat + ')' : ''}`).join('; ');
+    const notes = [c.timetable, c.notes, c.profile.total ? c.profile.total + ' pupils' : '', needs, c.profile.behaviour].filter(Boolean).join(' ');
+    return `| ${cell(c.name)} | ${cell(c.year)} | ${cell(c.course)} | ${cell(c.unit)} | ${cell(lastTxt)} | ${cell(nextTxt)} | ${cell(notes)} |`;
+  });
+  return `# CLASS TRACKER (last updated: ${today})\n\nRead this before planning any lesson. At the end of each lesson chat, update the affected rows and save this file back to the Project.\n\n| Class | Year | Course / spec | Unit now | Last lesson taught | Next lesson | Notes |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n\n## How to update\nAt the end of a lesson chat, Padraic says "Update the Class Tracker". Change only the rows that are affected: last lesson, next lesson, and how it went. Change the date at the top too.\n`;
+}
+
+/* ---------- events ---------- */
+function show(tab) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  ['overview', 'history', 'profile', 'plan', 'data'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+  $('classEditor').classList.add('hidden');
+}
+$('tabs').addEventListener('click', e => { if (e.target.dataset.tab) show(e.target.dataset.tab); });
+document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
+$('classPick').addEventListener('change', e => { currentId = e.target.value; try { localStorage.setItem(KEY + '-current', currentId); } catch (x) {} $('brief').innerHTML = '<span class="empty">Fill in the form and press "Build the brief".</span>'; renderAll(); });
+
+// class editor
+let editorMode = 'edit';
+function openEditor(mode) {
+  editorMode = mode; const c = mode === 'edit' ? cls() : { name: '', year: '', mins: 60, course: '', unit: '', timetable: '', notes: '' };
+  $('ceTitle').textContent = mode === 'edit' ? 'Edit ' + c.name : 'New class';
+  $('ceName').value = c.name; $('ceYear').value = c.year; $('ceMins').value = c.mins; $('ceCourse').value = c.course;
+  $('ceUnit').value = c.unit; $('ceTimetable').value = c.timetable; $('ceNotes').value = c.notes;
+  ['overview', 'history', 'profile', 'plan', 'data'].forEach(t => $('tab-' + t).classList.add('hidden'));
+  $('classEditor').classList.remove('hidden'); $('ceName').focus();
+}
+$('btnEditClass').onclick = () => openEditor('edit');
+$('btnNewClass').onclick = () => openEditor('new');
+$('ceCancel').onclick = () => show('overview');
+$('ceSave').onclick = () => {
+  const name = $('ceName').value.trim(); if (!name) { toast('Give the class a name'); return; }
+  const vals = { name, year: +$('ceYear').value || '', mins: +$('ceMins').value || '', course: $('ceCourse').value.trim(), unit: $('ceUnit').value.trim(), timetable: $('ceTimetable').value.trim(), notes: $('ceNotes').value.trim() };
+  if (editorMode === 'edit') Object.assign(cls(), vals);
+  else {
+    let id = name.replace(/\s+/g, ''); while (state.classes.some(c => c.id === id)) id += '+';
+    state.classes.push({ id, ...vals, profile: { total: '', seats: '', ability: '', behaviour: '', targets: '', obsDate: '', needs: [] }, keywords: [], misconceptions: [], lessons: [], next: {} });
+    currentId = id;
+  }
+  save(); renderAll(); show('overview'); toast('Saved');
+};
+
+// lessons
+function clearLessonForm() { ['hDate', 'hNum', 'hTitle', 'hFiles', 'hGot', 'hNearly', 'hNot', 'hNotes'].forEach(i => $(i).value = ''); $('hHow').value = 'a'; $('hObs').value = ''; editingLesson = null; $('btnLog').textContent = 'Save lesson'; }
+$('btnLogCancel').onclick = clearLessonForm;
+$('btnLog').onclick = () => {
+  const title = $('hTitle').value.trim(); if (!title) { toast('Add a topic'); return; }
+  const l = { date: $('hDate').value, num: $('hNum').value.trim(), title, how: $('hHow').value, obs: $('hObs').value, files: $('hFiles').value.trim(), got: $('hGot').value, nearly: $('hNearly').value, not: $('hNot').value, notes: $('hNotes').value.trim() };
+  const c = cls();
+  if (editingLesson !== null) c.lessons[editingLesson] = l; else c.lessons.push(l);
+  save(); clearLessonForm(); renderAll(); toast('Lesson saved');
+};
+$('histTable').addEventListener('click', e => {
+  const c = cls();
+  if (e.target.dataset.del !== undefined) { if (confirm('Delete this lesson?')) { c.lessons.splice(+e.target.dataset.del, 1); save(); renderAll(); } }
+  if (e.target.dataset.edit !== undefined) {
+    const i = +e.target.dataset.edit, l = c.lessons[i]; editingLesson = i;
+    $('hDate').value = l.date || ''; $('hNum').value = l.num || ''; $('hTitle').value = l.title || ''; $('hHow').value = l.how || 'a'; $('hObs').value = l.obs || '';
+    $('hFiles').value = l.files || ''; $('hGot').value = l.got || ''; $('hNearly').value = l.nearly || ''; $('hNot').value = l.not || ''; $('hNotes').value = l.notes || '';
+    $('btnLog').textContent = 'Update lesson'; window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+// profile
+$('btnSaveProfile').onclick = () => {
+  const p = cls().profile;
+  Object.assign(p, { total: $('pTotal').value, seats: $('pSeats').value, ability: $('pAbility').value.trim(), behaviour: $('pBehaviour').value.trim(), targets: $('pTargets').value.trim(), obsDate: $('pObsDate').value });
+  save(); renderAll(); toast('Profile saved');
+};
+$('btnAddNeed').onclick = () => {
+  const count = +$('nCount').value || 1;
+  cls().profile.needs.push({ type: $('nType').value, count, strat: $('nStrat').value.trim() });
+  $('nStrat').value = ''; $('nCount').value = 1; save(); renderAll(); toast('Need added');
+};
+$('needsTable').addEventListener('click', e => { if (e.target.dataset.delneed !== undefined) { cls().profile.needs.splice(+e.target.dataset.delneed, 1); save(); renderAll(); } });
+$('btnAddKw').onclick = () => {
+  const words = $('kwIn').value.split(',').map(w => w.trim()).filter(Boolean), c = cls();
+  words.forEach(w => { if (!c.keywords.some(k => k.toLowerCase() === w.toLowerCase())) c.keywords.push(w); });
+  $('kwIn').value = ''; save(); renderAll();
+};
+$('kwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnAddKw').click(); });
+$('btnAddMis').onclick = () => { const m = $('misIn').value.trim(); if (!m) return; cls().misconceptions.push(m); $('misIn').value = ''; save(); renderAll(); };
+$('misIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnAddMis').click(); });
+document.addEventListener('click', e => {
+  if (e.target.dataset.delkw !== undefined) { e.preventDefault(); cls().keywords.splice(+e.target.dataset.delkw, 1); save(); renderAll(); }
+  if (e.target.dataset.delmis !== undefined) { e.preventDefault(); cls().misconceptions.splice(+e.target.dataset.delmis, 1); save(); renderAll(); }
+});
+
+// plan
+$('btnBrief').onclick = () => { $('brief').textContent = buildBrief(); };
+$('btnCopy').onclick = () => { const t = $('brief').textContent; if ($('brief').querySelector('.empty')) $('brief').textContent = buildBrief(); copy($('brief').textContent); };
+$('btnSaveNext').onclick = () => { cls().next = readNext(); save(); renderAll(); toast('Saved as next lesson'); };
+
+// data
+$('btnExport').onclick = () => download(`lesson-planner-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json');
+$('btnImportBtn').onclick = () => $('fileImport').click();
+$('fileImport').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.classes)) throw 0; state = d; currentId = d.classes[0]?.id; save(); renderAll(); toast('Backup imported'); }
+  catch (x) { toast('That file is not a planner backup'); }
+  e.target.value = '';
+};
+$('btnTracker').onclick = () => copy(trackerMd());
+$('btnTrackerDl').onclick = () => download('Class Tracker.md', trackerMd(), 'text/markdown');
+$('btnReset').onclick = () => { if (confirm('Delete everything saved in this browser and start again?')) { state = JSON.parse(JSON.stringify(SEED)); currentId = state.classes[0].id; save(); renderAll(); toast('Reset'); } };
+$('btnDelClass').onclick = () => {
+  if (state.classes.length < 2) { toast('Keep at least one class'); return; }
+  if (confirm('Delete ' + cls().name + ' and all its lessons?')) { state.classes = state.classes.filter(c => c.id !== currentId); currentId = state.classes[0].id; save(); renderAll(); show('overview'); }
+};
+
+renderAll();
+</script>
+</body>
+</html>
